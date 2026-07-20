@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GraphIT Studi-Demo</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <header class="header">
+        <span class="header-title">GraphIT Studi-Demo</span>
+        <div class="header-right">
+            <span><a class="link" href="https://graphit.ur.de/wiki/Demo_2025">graphit.ur.de</a></span>
+        </div>
+    </header>
+
+    <div class="wiki-body">
+
+        <aside class="wiki-sidebar">
+            <div class="header-logo">
+                <img src="img/logo.png" alt="GraphIT-Logo" class="img" onerror="this.style.display='none'">
+                GraphIT
+                <!--pan class="logo-badge">Demo  Studi</span-->
+            </div>
+
+            <div class="wiki-sidebar-label">Inhaltsverzeichnis</div>
+
+            <nav class="nav-wrap" id="nav-studi">
+                <div class="nav-tab active" onclick="showPanel(0)">
+                    <span class="step-num">1</span> Kurs auswählen
+                </div>
+                <div class="nav-tab" onclick="showPanel(1)">
+                    <span class="step-num">2</span> Themen einschätzen
+                </div>
+                <div class="nav-tab" onclick="showPanel(2)">
+                    <span class="step-num">3</span> Mein Lernpfad
+                </div>
+                <div class="nav-tab" onclick="showPanel(3)">
+                    <span class="step-num">4</span> Lerngruppen
+                </div>
+                <div class="nav-tab" onclick="showPanel(4)">
+                    <span class="step-num">5</span> Fortschritt
+                </div>
+            </nav>
+        </aside>
+
+        <div class="main">
+            <div class="content">
+
+                <!-- Schritt 1: KURS AUSWÄHLEN -->
+                <div class="panel active" id="panel-0">
+                    <div class="panel-header">
+                        <div class="panel-tag tag-blue">Schritt 1</div>
+                        <h1>Kurs auswählen</h1>
+                        <p>Wähle den Kurs, den du für dich einrichten möchtest.</p>
+                    </div>
+                    <div class="studi-panel-body">
+                        <div class="course-select-grid" id="course-grid"></div>
+                        <button class="course-start-btn" id="course-start-btn" onclick="startCourse()" disabled>
+                            Weiter zu Schritt 2
+                        </button>
+                    </div>
+                    <!--div class="annotation">
+                        <span class="annotation-icon"></span>
+                        <div>
+                            <strong>Datenschutz</strong>
+                            Vielleicht hier was noch über Datenschutz?
+                        </div>
+                    </div-->
+                </div>
+
+                <!-- Schritt 2: SWIPE-KARTEN -->
+                <div class="panel" id="panel-1">
+                    <div class="panel-header">
+                        <div class="panel-tag tag-amber">Schritt 2</div>
+                        <h1>Themen einschätzen</h1>
+                        <p>Entscheide pro Karte ein: schon bekannt, interessiert dich oder noch unbekannt.</p>
+                    </div>
+                    <div class="hint-bar">
+                        <span>Wischen (oder Buttons nutzen): rechts = kenne ich schon, links = kenne ich nicht, oben
+                            =
+                            interessiert mich.</span>
+                    </div>
+                    <div class="studi-panel-body">
+                        <div class="swipe-wrap">
+                            <div>
+                                <div class="swipe-deck" id="swipe-deck"></div>
+                                <div class="swipe-actions">
+                                    <button class="swipe-btn swipe-btn-unknown" title="Kenne ich nicht"
+                                        onclick="classifyTop('unknown')">✕</button>
+                                    <button class="swipe-btn swipe-btn-interested" title="Interessiert mich"
+                                        onclick="classifyTop('interested')">★</button>
+                                    <button class="swipe-btn swipe-btn-known" title="Kenne ich schon"
+                                        onclick="classifyTop('known')">✓</button>
+                                </div>
+                                <div class="swipe-progress" id="swipe-progress"></div>
+                            </div>
+                            <div class="swipe-legend">
+                                <div class="swipe-legend-item"><span class="swipe-legend-dot"
+                                        style="background:#894038"></span> Kenne ich nicht: wird als Lernbedarf
+                                    markiert</div>
+                                <div class="swipe-legend-item"><span class="swipe-legend-dot"
+                                        style="background:#9f76af"></span> Interessiert mich: fließt in Empfehlungen
+                                    &amp; Matching ein</div>
+                                <div class="swipe-legend-item"><span class="swipe-legend-dot"
+                                        style="background:#72e9a5"></span> Kenne ich schon: zählt zum Vorwissen</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schritt 3: LERNPFAD-GRAPH -->
+                <div class="panel" id="panel-2">
+                    <div class="panel-header">
+                        <div class="panel-tag tag-teal">Schritt 3</div>
+                        <h1>Mein Lernpfad</h1>
+                        <p>Alles eingefärbt nach deinen Einschätzungen. Gestrichelte Ringe = als Nächstes
+                            empfohlen zu lernen.</p>
+                    </div>
+                    <div class="legend-row">
+                        <span><span class="dot" style="background:#72e9a5"></span>Bekannt</span>
+                        <span><span class="dot" style="background:#9f76af"></span>Interessiert</span>
+                        <span><span class="dot" style="background:#894038"></span>Unbekannt</span>
+                        <span><span class="dot" style="background:#d0cec8"></span>Noch nicht eingeschätzt</span>
+                    </div>
+                    <div style="position: relative; flex: 1;">
+                        <svg id="path-graph"
+                            style="width: 100%; height: 100%; min-height: 560px; display: block;"></svg>
+                        <div id="path-tooltip"
+                            style="display:none; position:absolute; background:white; border:1px solid #a2a9b1; border-radius:2px; padding:8px 12px; min-width:160px; pointer-events:none; z-index:20;">
+                            <div id="path-tt-label" style="font-weight:bold; font-size:0.86rem; margin-bottom:2px;">
+                            </div>
+                            <div id="path-tt-status" style="font-size:0.74rem; color:#555;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schritt 4: LERNGRUPPEN -->
+                <div class="panel" id="panel-3">
+                    <div class="panel-header">
+                        <div class="panel-tag tag-coral">Schritt 4</div>
+                        <h1>Lerngruppen-Vorschlag</h1>
+                        <p>Basierend auf gemeinsamem Vorwissen: für die Demo sind Kommiliton*innen simuliert.</p>
+                    </div>
+                    <div class="studi-panel-body">
+                        <div class="match-list" id="match-list"></div>
+                    </div>
+                    <!--div class="annotation">
+                        <span class="annotation-icon"></span>
+                        <div>
+                            <strong>Aus dem Interview</strong>
+                            Hier Interviewfragen mit einbauen?
+                        </div>
+                    </div-->
+                </div>
+
+                <!-- Schritt 5: FORTSCHRITT -->
+                <div class="panel" id="panel-4">
+                    <div class="panel-header">
+                        <div class="panel-tag tag-blue">Schritt 5</div>
+                        <h1>Fortschritt</h1>
+                        <p>Übersicht über deinen Kenntnisstand je Themenbereich.</p>
+                    </div>
+                    <div class="studi-panel-body">
+                        <div class="progress-grid" id="progress-grid"></div>
+                        <div class="form-section-label" style="margin-top: 0.5rem;">Empfohlen als Nächstes</div>
+                        <div class="suggested-list" id="suggested-list"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <footer class="wiki-footer">
+        <span>GraphIT Studi-Demo  Prototyp für Anforderungsanalyse</span>
+        <span id="footer-course-info"></span>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/hammer.js/2.0.8/hammer.min.js"></script>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
