@@ -38,10 +38,13 @@
                     <span class="step-num">3</span> Mein Lernpfad
                 </div>
                 <div class="nav-tab" onclick="showPanel(3)">
-                    <span class="step-num">4</span> Lerngruppen
+                    <span class="step-num">4</span> Studienleistungen
                 </div>
                 <div class="nav-tab" onclick="showPanel(4)">
-                    <span class="step-num">5</span> Fortschritt
+                    <span class="step-num">5</span> Lerngruppen
+                </div>
+                <div class="nav-tab" onclick="showPanel(5)">
+                    <span class="step-num">6</span> Fortschritt
                 </div>
             </nav>
         </aside>
@@ -62,13 +65,15 @@
                             Weiter zu Schritt 2
                         </button>
                     </div>
-                    <!--div class="annotation">
+                    <div class="annotation">
                         <span class="annotation-icon"></span>
                         <div>
                             <strong>Datenschutz</strong>
-                            Vielleicht hier was noch über Datenschutz?
+                            Deine Einschätzungen werden nie einzeln an Dozierende weitergegeben. Diese sehen nur
+                            anonymisierte, aggregierte Werte für die ganze Kursgruppe (z. B. "60&nbsp;% kennen Thema
+                            X bereits") – nie, wer im Einzelnen was angegeben hat.
                         </div>
-                    </div-->
+                    </div>
                 </div>
 
                 <!-- Schritt 2: SWIPE-KARTEN -->
@@ -76,7 +81,7 @@
                     <div class="panel-header">
                         <div class="panel-tag tag-amber">Schritt 2</div>
                         <h1>Themen einschätzen</h1>
-                        <p>Entscheide pro Karte ein: schon bekannt, interessiert dich oder noch unbekannt.</p>
+                        <p>Entscheide pro Karte: schon bekannt, interessiert dich oder noch unbekannt.</p>
                     </div>
                     <div class="hint-bar">
                         <span>Wischen (oder Buttons nutzen): rechts = kenne ich schon, links = kenne ich nicht, oben
@@ -99,7 +104,7 @@
                             </div>
                             <div class="swipe-legend">
                                 <div class="swipe-legend-item"><span class="swipe-legend-dot"
-                                        style="background:#894038"></span> Kenne ich nicht: wird als Lernbedarf
+                                        style="background:#894038"></span> Kenne ich nicht: wird als "was noch gelernt werden muss"
                                     markiert</div>
                                 <div class="swipe-legend-item"><span class="swipe-legend-dot"
                                         style="background:#9f76af"></span> Interessiert mich: fließt in Empfehlungen
@@ -125,6 +130,13 @@
                         <span><span class="dot" style="background:#894038"></span>Unbekannt</span>
                         <span><span class="dot" style="background:#d0cec8"></span>Noch nicht eingeschätzt</span>
                     </div>
+                    <div class="path-target-row">
+                        <label for="path-target-select">Lernpfad zu:</label>
+                        <select id="path-target-select">
+                            <option value="">Alle Themen</option>
+                        </select>
+                        <span id="path-focus-info" class="path-focus-info"></span>
+                    </div>
                     <div style="position: relative; flex: 1;">
                         <svg id="path-graph"
                             style="width: 100%; height: 100%; min-height: 560px; display: block;"></svg>
@@ -132,34 +144,51 @@
                             style="display:none; position:absolute; background:white; border:1px solid #a2a9b1; border-radius:2px; padding:8px 12px; min-width:160px; pointer-events:none; z-index:20;">
                             <div id="path-tt-label" style="font-weight:bold; font-size:0.86rem; margin-bottom:2px;">
                             </div>
+                            <div id="path-tt-competency" style="font-size:0.78rem; color:#333; margin-bottom:4px;">
+                            </div>
                             <div id="path-tt-status" style="font-size:0.74rem; color:#555;"></div>
+                            <div id="path-tt-resources" style="font-size:0.72rem; color:#555; margin-top:4px;"></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Schritt 4: LERNGRUPPEN -->
+                <!-- Schritt 4: STUDIENLEISTUNGEN -->
                 <div class="panel" id="panel-3">
                     <div class="panel-header">
-                        <div class="panel-tag tag-coral">Schritt 4</div>
+                        <div class="panel-tag tag-amber">Schritt 4</div>
+                        <h1>Studienleistungen</h1>
+                        <p>Übungsblätter, Quiz und Referate für diesen Kurs. Pflichtleistungen sind markiert.</p>
+                    </div>
+                    <div class="studi-panel-body">
+                        <div class="coursework-list" id="coursework-list"></div>
+                    </div>
+                </div>
+
+                <!-- Schritt 5: LERNGRUPPEN -->
+                <div class="panel" id="panel-4">
+                    <div class="panel-header">
+                        <div class="panel-tag tag-coral">Schritt 5</div>
                         <h1>Lerngruppen-Vorschlag</h1>
                         <p>Basierend auf gemeinsamem Vorwissen: für die Demo sind Kommiliton*innen simuliert.</p>
                     </div>
                     <div class="studi-panel-body">
                         <div class="match-list" id="match-list"></div>
                     </div>
-                    <!--div class="annotation">
+                    <div class="annotation">
                         <span class="annotation-icon"></span>
                         <div>
-                            <strong>Aus dem Interview</strong>
-                            Hier Interviewfragen mit einbauen?
+                            <strong>Datenschutz</strong>
+                            Andere Studis sehen nur, welches Vorwissen ihr gemeinsam habt, nicht deine komplette
+                            Liste an Einschätzungen. Genauso siehst du bei den Vorschlägen nur die Überschneidung,
+                            nie das volle Profil der anderen Person.
                         </div>
-                    </div-->
+                    </div>
                 </div>
 
-                <!-- Schritt 5: FORTSCHRITT -->
-                <div class="panel" id="panel-4">
+                <!-- Schritt 6: FORTSCHRITT -->
+                <div class="panel" id="panel-5">
                     <div class="panel-header">
-                        <div class="panel-tag tag-blue">Schritt 5</div>
+                        <div class="panel-tag tag-blue">Schritt 6</div>
                         <h1>Fortschritt</h1>
                         <p>Übersicht über deinen Kenntnisstand je Themenbereich.</p>
                     </div>

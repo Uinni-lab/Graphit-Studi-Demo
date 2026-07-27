@@ -779,10 +779,25 @@ body {
 }
 
 .swipe-card-label {
-  font-size: 1.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #72777d;
+  margin-bottom: 0.3rem;
+}
+
+.swipe-card-competency {
+  font-size: 1.15rem;
   font-weight: bold;
   color: #202122;
-  margin-bottom: 0.4rem;
+  line-height: 1.35;
+  margin-bottom: 0.5rem;
+}
+
+.swipe-card-explanation {
+  font-size: 0.86rem;
+  color: #54595d;
+  line-height: 1.4;
+  margin-bottom: 0.9rem;
 }
 
 .swipe-card-prereqs {
@@ -917,6 +932,140 @@ body {
   border-radius: 50%;
   margin-right: 4px;
   vertical-align: middle;
+}
+
+
+/* --- Ressourcen auf Swipe-Karten --- */
+
+.swipe-card-resources {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 0.6rem;
+}
+
+.swipe-card-resource {
+  font-size: 0.72rem;
+  color: #0645ad;
+  background-color: #eaf1fb;
+  border-radius: 2px;
+  padding: 2px 7px;
+  display: inline-block;
+}
+
+
+/* --- Fokussierter Lernpfad (Zielthema-Auswahl) --- */
+
+.path-target-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.6rem 1.5rem;
+  background-color: white;
+  font-size: 0.85rem;
+  color: #333333;
+}
+
+.path-target-row label {
+  font-weight: bold;
+}
+
+.path-target-row select {
+  padding: 4px 8px;
+  border: 1px solid #a2a9b1;
+  border-radius: 2px;
+  font-size: 0.85rem;
+}
+
+.path-focus-info {
+  font-size: 0.78rem;
+  color: #777777;
+}
+
+
+/* --- Studienleistungen (Coursework) --- */
+
+.coursework-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 700px;
+}
+
+.coursework-card {
+  border: 1px solid #dddddd;
+  border-left: 4px solid #dddddd;
+  padding: 0.7rem 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.coursework-open-mandatory {
+  border-left-color: #c0392b;
+}
+
+.coursework-done {
+  border-left-color: #1f9d55;
+  opacity: 0.7;
+}
+
+.coursework-checkbox-wrap {
+  margin-top: 2px;
+}
+
+.coursework-checkbox-wrap input {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.coursework-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.coursework-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.coursework-title {
+  font-weight: bold;
+  font-size: 0.92rem;
+  color: #202122;
+}
+
+.coursework-done .coursework-title {
+  text-decoration: line-through;
+}
+
+.coursework-tag {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-weight: bold;
+}
+
+.coursework-tag-mandatory {
+  background-color: #fbe4e1;
+  color: #c0392b;
+}
+
+.coursework-tag-optional {
+  background-color: #eef0f2;
+  color: #666666;
+}
+
+.coursework-meta {
+  font-size: 0.78rem;
+  color: #777777;
+  margin-top: 3px;
 }
 
 

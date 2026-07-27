@@ -26,8 +26,9 @@ function showPanel(panelIndex) {
   });
 
   if (panelIndex === 2) renderPathGraph();
-  if (panelIndex === 3) renderMatchList();
-  if (panelIndex === 4) renderProgress();
+  if (panelIndex === 3) renderCoursework();
+  if (panelIndex === 4) renderMatchList();
+  if (panelIndex === 5) renderProgress();
 }
 
 
@@ -104,12 +105,20 @@ function renderSwipeDeck() {
       return found ? found.label : id;
     });
 
+    var resourceIcons = { video: '', artikel: '', uebung: '', tool: '' };
+    var resourcesHtml = (topic.resources || []).map(function (res) {
+      return '<span class="swipe-card-resource">' + (resourceIcons[res.type] || '') + ' ' + res.label + '</span>';
+    }).join('');
+
     card.innerHTML =
       '<div class="swipe-stamp swipe-stamp-known">Bekannt</div>' +
       '<div class="swipe-stamp swipe-stamp-unknown">Unbekannt</div>' +
       '<div class="swipe-stamp swipe-stamp-interested">Interesse</div>' +
       '<div class="swipe-card-category">' + topic.category + '</div>' +
       '<div class="swipe-card-label">' + topic.label + '</div>' +
+      (topic.competency ? '<div class="swipe-card-competency">' + topic.competency + '</div>' : '') +
+      (topic.explanation ? '<div class="swipe-card-explanation">' + topic.explanation + '</div>' : '') +
+      (resourcesHtml ? '<div class="swipe-card-resources">' + resourcesHtml + '</div>' : '') +
       '<div class="swipe-card-prereqs">' +
       (prereqLabels.length ? 'Setzt voraus: ' + prereqLabels.join(', ') : 'Keine Voraussetzungen') +
       '</div>';
@@ -161,7 +170,7 @@ function finishSwipeAnimation(cardEl, x, y, status, topicId) {
   setTimeout(function () { classify(status, topicId); }, 180);
 }
 
-// Buttons rufen classifyTop() auf (für Klick ohne Drag)
+// Buttons rufen classifyTop() auf
 function classifyTop(status) {
   var remaining = deckOrder.slice(deckPointer);
   if (remaining.length === 0) return;
@@ -256,6 +265,7 @@ function graphitRenderForceGraph(options) {
 
 function isRecommendedNext(topic) {
   if (topicStatus[topic.id] === 'known') return false;
+  // Grundlagen themen..macht das aber Sinn?
   if (topic.prereqs.length === 0) return false;
   return topic.prereqs.every(function (id) {
     return topicStatus[id] === 'known' || topicStatus[id] === 'interested';
@@ -263,18 +273,75 @@ function isRecommendedNext(topic) {
 }
 
 
-// Schritt 4: Lernpfad
+// Schritt 3: Lernpfad
+
+var pathTargetId = null;
+
+function collectAncestors(topicId, collected) {
+  var topic = TOPICS.filter(function (t) { return t.id === topicId; })[0];
+  if (!topic) return collected;
+  topic.prereqs.forEach(function (prereqId) {
+    if (collected.indexOf(prereqId) === -1) {
+      collected.push(prereqId);
+      collectAncestors(prereqId, collected);
+    }
+  });
+  return collected;
+}
+
+function collectDirectPostreqs(topicId) {
+  return TOPICS.filter(function (t) { return t.prereqs.indexOf(topicId) !== -1; }).map(function (t) { return t.id; });
+}
+
+function populatePathTargetSelect() {
+  var select = document.getElementById('path-target-select');
+  if (!select || select.options.length > 1) return;
+  var sorted = TOPICS.slice().sort(function (a, b) { return a.label.localeCompare(b.label); });
+  sorted.forEach(function (topic) {
+    var opt = document.createElement('option');
+    opt.value = topic.id;
+    opt.textContent = topic.label;
+    select.appendChild(opt);
+  });
+  select.onchange = function () {
+    pathTargetId = select.value || null;
+    renderPathGraph();
+  };
+}
 
 function renderPathGraph() {
-  var nodes = TOPICS.map(function (topic) {
+  populatePathTargetSelect();
+
+  var nodeIds = null; // alle Themen (Gesamtübersicht)
+  if (pathTargetId) {
+    var ancestors = collectAncestors(pathTargetId, []);
+    var directPostreqs = collectDirectPostreqs(pathTargetId);
+    nodeIds = ancestors.concat([pathTargetId]).concat(directPostreqs);
+  }
+
+  var relevantTopics = nodeIds ? TOPICS.filter(function (t) { return nodeIds.indexOf(t.id) !== -1; }) : TOPICS;
+
+  var nodes = relevantTopics.map(function (topic) {
     return { id: topic.id, label: topic.label, prereqs: topic.prereqs };
   });
   var edges = [];
-  TOPICS.forEach(function (topic) {
+  relevantTopics.forEach(function (topic) {
     topic.prereqs.forEach(function (prereqId) {
-      edges.push({ source: topic.id, target: prereqId });
+      if (!nodeIds || nodeIds.indexOf(prereqId) !== -1) {
+        edges.push({ source: topic.id, target: prereqId });
+      }
     });
   });
+
+  var infoEl = document.getElementById('path-focus-info');
+  if (infoEl) {
+    if (pathTargetId) {
+      var targetTopic = TOPICS.filter(function (t) { return t.id === pathTargetId; })[0];
+      infoEl.textContent = 'Detaillierter Lernpfad zu „' + targetTopic.label + '“: alle Voraussetzungen sowie direkt darauf aufbauende Themen.';
+    } else {
+      infoEl.textContent = 'Gesamtübersicht aller Themen. Wähle oben ein Zielthema, um einen detaillierten Lernpfad dazu zu sehen.';
+    }
+  }
 
   var tooltip = document.getElementById('path-tooltip');
 
@@ -282,16 +349,26 @@ function renderPathGraph() {
     svgId: 'path-graph',
     nodes: nodes,
     edges: edges,
-    radiusFn: function (d) { return topicStatus[d.id] ? 14 : 10; },
+    radiusFn: function (d) { return d.id === pathTargetId ? 18 : (topicStatus[d.id] ? 14 : 10); },
     colorFn: function (d) { return STATUS_COLORS[topicStatus[d.id] || 'none']; },
-    strokeFn: function (d) { return isRecommendedNext(TOPICS.filter(function (t) { return t.id === d.id; })[0]) ? '#e0a11e' : '#ffffff'; },
-    strokeWidthFn: function (d) { return isRecommendedNext(TOPICS.filter(function (t) { return t.id === d.id; })[0]) ? 3 : 2; },
-    dashFn: function (d) { return isRecommendedNext(TOPICS.filter(function (t) { return t.id === d.id; })[0]) ? '3,2' : null; },
+    strokeFn: function (d) {
+      if (d.id === pathTargetId) return '#e0a11e';
+      return isRecommendedNext(TOPICS.filter(function (t) { return t.id === d.id; })[0]) ? '#e0a11e' : '#ffffff';
+    },
+    strokeWidthFn: function (d) {
+      if (d.id === pathTargetId) return 4;
+      return isRecommendedNext(TOPICS.filter(function (t) { return t.id === d.id; })[0]) ? 3 : 2;
+    },
+    dashFn: function (d) { return (d.id !== pathTargetId && isRecommendedNext(TOPICS.filter(function (t) { return t.id === d.id; })[0])) ? '3,2' : null; },
     onNodeHover: function (event, d) {
       var status = topicStatus[d.id];
       var statusLabel = status === 'known' ? 'Bekannt' : status === 'interested' ? 'Interesse' : status === 'unknown' ? 'Unbekannt' : 'Noch nicht eingeschätzt';
+      var fullTopic = TOPICS.filter(function (t) { return t.id === d.id; })[0];
+      var resourcesHtml = (fullTopic.resources || []).map(function (res) { return res.label; }).join('<br>');
       document.getElementById('path-tt-label').textContent = d.label;
+      document.getElementById('path-tt-competency').textContent = (fullTopic && fullTopic.competency) || '';
       document.getElementById('path-tt-status').textContent = statusLabel;
+      document.getElementById('path-tt-resources').innerHTML = resourcesHtml ? (' ' + resourcesHtml) : '';
       tooltip.style.display = 'block';
       tooltip.style.left = (event.pageX + 14) + 'px';
       tooltip.style.top = (event.pageY - 10) + 'px';
@@ -300,6 +377,45 @@ function renderPathGraph() {
   });
 }
 
+
+// Schritt 4: Studienleistungen 
+
+var courseworkStatus = {};
+
+function toggleCoursework(courseworkId) {
+  courseworkStatus[courseworkId] = !courseworkStatus[courseworkId];
+  renderCoursework();
+}
+
+function renderCoursework() {
+  var listEl = document.getElementById('coursework-list');
+  listEl.innerHTML = '';
+
+  COURSEWORK.forEach(function (cw) {
+    var done = !!courseworkStatus[cw.id];
+    var topicLabels = cw.topics.map(function (id) {
+      var found = TOPICS.filter(function (t) { return t.id === id; })[0];
+      return found ? found.label : id;
+    });
+
+    var card = document.createElement('div');
+    card.className = 'coursework-card' +
+      (done ? ' coursework-done' : '') +
+      (!done && cw.mandatory ? ' coursework-open-mandatory' : '');
+    card.innerHTML =
+      '<label class="coursework-checkbox-wrap">' +
+      '<input type="checkbox" ' + (done ? 'checked' : '') + ' onchange="toggleCoursework(\'' + cw.id + '\')">' +
+      '</label>' +
+      '<div class="coursework-info">' +
+      '<div class="coursework-title-row">' +
+      '<span class="coursework-title">' + cw.label + '</span>' +
+      (cw.mandatory ? '<span class="coursework-tag coursework-tag-mandatory">Pflicht</span>' : '<span class="coursework-tag coursework-tag-optional">Freiwillig</span>') +
+      '</div>' +
+      '<div class="coursework-meta">Fällig: ' + cw.due + ' · Themen: ' + topicLabels.join(', ') + '</div>' +
+      '</div>';
+    listEl.appendChild(card);
+  });
+}
 
 // Schritt 5: Lerngruppen-Vorschlag 
 
@@ -344,7 +460,7 @@ function renderMatchList() {
 }
 
 
-// Schritt 5: Fortschritt
+// Schritt 6: Fortschritt
 
 function renderProgress() {
   var categories = [];
@@ -373,7 +489,7 @@ function renderProgress() {
   suggestedEl.innerHTML = '';
   var suggested = TOPICS.filter(isRecommendedNext);
   if (suggested.length === 0) {
-    suggestedEl.innerHTML = '<span class="progress-caption">Noch keine Empfehlung – dafür müssen erst Voraussetzungen als bekannt/interessant markiert sein.</span>';
+    suggestedEl.innerHTML = '<span class="progress-caption">Noch keine Empfehlung...dafür müssen erst Voraussetzungen als bekannt/interessant markiert sein.</span>';
   } else {
     suggested.forEach(function (topic) {
       var chip = document.createElement('span');
